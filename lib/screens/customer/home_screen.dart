@@ -51,10 +51,11 @@ class _HomeScreenState extends State<HomeScreen> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
           content: Text('Đã lưu liên hệ. Homestay sẽ phản hồi sớm.')));
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text(
                 'Chưa gửi được. Hãy đăng nhập, kiểm tra nội dung và thử lại.')));
+      }
     } finally {
       if (mounted) setState(() => _sendingContact = false);
     }
@@ -95,13 +96,15 @@ class _HomeScreenState extends State<HomeScreen> {
             ? _checkIn ?? DateTime.now()
             : _checkOut ??
                 (_checkIn ?? DateTime.now()).add(const Duration(days: 1)));
-    if (date != null)
+    if (date != null) {
       setState(() {
-        if (isCheckIn)
+        if (isCheckIn) {
           _checkIn = date;
-        else
+        } else {
           _checkOut = date;
+        }
       });
+    }
   }
 
   void _searchRooms() {
@@ -125,7 +128,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final rooms = context.watch<AppProvider>().rooms;
+    // Snapshot mutable status values so unrelated booking/auth updates do not
+    // rebuild all eight sections, while room status changes still refresh them.
+    final roomState =
+        context.select<AppProvider, List<(RoomModel, RoomStatus)>>(
+            (p) => p.rooms.map((r) => (r, r.status)).toList());
+    final rooms = roomState.map((entry) => entry.$1);
     final visibleRooms = rooms.where((room) {
       final category = room.category;
       final matchesType =
@@ -202,41 +210,41 @@ class _HomeScreenState extends State<HomeScreen> {
       width: double.infinity,
       child: Stack(fit: StackFit.expand, children: [
         Image.network(
-            'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1800&q=90',
+            'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=${mobile ? 900 : 1600}&q=75',
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) =>
                 Container(color: const Color(0xFF101F3D))),
         const DecoratedBox(
             decoration: BoxDecoration(
                 gradient: LinearGradient(colors: [
-          Color(0xB8081738),
-          Color(0x7A102F59),
-          Color(0xD907122B)
+          Color(0x66040812),
+          Color(0x66040812),
+          Color(0xE6060810)
         ], begin: Alignment.topCenter, end: Alignment.bottomCenter))),
         Center(
             child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  const Text('MỘT KHOẢNG LẶNG GIỮA NGÀN THÔNG',
+                  const Text('CHÀO MỪNG QUÝ KHÁCH',
                       style: TextStyle(
-                          color: Color(0xFF8ADFFF),
+                          color: Color(0xFF8C85FF),
                           letterSpacing: 4,
                           fontWeight: FontWeight.w700,
                           fontSize: 12)),
                   const SizedBox(height: 22),
-                  Text('Chạm vào bình yên\ntại LOST Đà Lạt',
+                  Text('Chào mừng đến với\nLOST Đà Lạt',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                           fontFamily: 'serif',
                           color: AppTheme.ink,
                           fontWeight: FontWeight.bold,
-                          fontSize: mobile ? 43 : 68,
+                          fontSize: mobile ? 40 : 62,
                           height: 1.08)),
                   const SizedBox(height: 22),
                   ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 650),
                       child: Text(
-                          'Một nơi để chậm lại, hít thở mùi thông và thức giấc\ntrong màn sương dịu nhẹ của Đà Lạt.',
+                          'Tận hưởng không gian nghỉ dưỡng ấm áp giữa rừng thông\nvà nhịp sống chậm của thành phố Đà Lạt.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                               color: Colors.white.withValues(alpha: .92),
@@ -271,9 +279,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _searchBox(bool mobile, double width) => Container(
       width: width,
-      padding: EdgeInsets.all(mobile ? 20 : 40),
+      padding: EdgeInsets.all(mobile ? 20 : 30),
       decoration: BoxDecoration(
-          color: AppTheme.surface,
+          color: const Color(0xF5070A12),
+          border: Border.all(color: const Color(0xFF202638)),
           borderRadius: BorderRadius.circular(22),
           boxShadow: const [
             BoxShadow(
@@ -283,7 +292,7 @@ class _HomeScreenState extends State<HomeScreen> {
         Text('Tìm kiếm phòng',
             style: TextStyle(
                 fontFamily: 'serif',
-                fontSize: mobile ? 30 : 35,
+                fontSize: mobile ? 24 : 27,
                 fontWeight: FontWeight.bold)),
         const SizedBox(height: 25),
         mobile
@@ -396,7 +405,7 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
             isExpanded: true,
-            value: _roomType,
+            initialValue: _roomType,
             icon: const Icon(Icons.keyboard_arrow_down_rounded),
             items: const [
               'Tất cả loại phòng',
@@ -420,7 +429,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 letterSpacing: 4,
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: AppTheme.primary)),
+                color: const Color(0xFF7169E9))),
         const SizedBox(height: 10),
         Text(title,
             style: const TextStyle(
@@ -432,7 +441,7 @@ class _HomeScreenState extends State<HomeScreen> {
       margin: const EdgeInsets.only(top: 80),
       padding: const EdgeInsets.symmetric(vertical: 72),
       width: double.infinity,
-      color: const Color(0xFF10203C),
+      color: const Color(0xFF090E1B),
       child: Column(children: [
         _sectionTitle('ĐẶC QUYỀN', 'Tại sao chọn chúng tôi'),
         SizedBox(
@@ -463,7 +472,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Column(children: [
                         CircleAvatar(
                             radius: 35,
-                            backgroundColor: AppTheme.primary,
+                            backgroundColor: const Color(0xFF5B54D6),
                             child: Icon(icon, color: Colors.white, size: 31)),
                         const SizedBox(height: 22),
                         Text(title,
@@ -508,7 +517,7 @@ class _HomeScreenState extends State<HomeScreen> {
         FilledButton(
             onPressed: () => _go(_roomsKey),
             style: FilledButton.styleFrom(
-                backgroundColor: AppTheme.primary,
+                            backgroundColor: const Color(0xFF5B54D6),
                 foregroundColor: AppTheme.ink,
                 padding:
                     const EdgeInsets.symmetric(horizontal: 30, vertical: 17),
@@ -534,7 +543,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('★★★★★',
+                        const Text('★★★★★',
                             style: TextStyle(
                                 color: AppTheme.primary,
                                 letterSpacing: 2,
@@ -643,7 +652,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _footer(bool mobile, double width) => Container(
       width: double.infinity,
-      color: const Color(0xFF101F3D),
+      decoration: const BoxDecoration(
+          gradient: LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [
+                Color(0xFF171A58),
+                Color(0xFF393094),
+                Color(0xFF06477E)
+              ])),
       padding: const EdgeInsets.symmetric(vertical: 52, horizontal: 16),
       child: Column(children: [
         SizedBox(
@@ -698,6 +715,24 @@ class _HomeScreenState extends State<HomeScreen> {
                         Text(
                             'Danh sách phòng\n\nDịch vụ\n\nGiới thiệu\n\nTrang cá nhân',
                             style: TextStyle(color: Color(0xFFBED0EA)))
+                      ]),
+                  Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Kết nối',
+                            style: TextStyle(
+                                color: AppTheme.ink,
+                                fontFamily: 'serif',
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold)),
+                        SizedBox(height: 18),
+                        Row(children: [
+                          _FooterSocialIcon(icon: Icons.facebook),
+                          SizedBox(width: 12),
+                          _FooterSocialIcon(icon: Icons.camera_alt_outlined),
+                          SizedBox(width: 12),
+                          _FooterSocialIcon(icon: Icons.play_arrow_rounded),
+                        ])
                       ])
                 ])),
         const SizedBox(height: 35),
@@ -706,6 +741,18 @@ class _HomeScreenState extends State<HomeScreen> {
         const Text('© 2026 LOST Đà Lạt. Find yourself in the mist.',
             style: TextStyle(color: Color(0xFFBED0EA)))
       ]));
+}
+
+class _FooterSocialIcon extends StatelessWidget {
+  const _FooterSocialIcon({required this.icon});
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => CircleAvatar(
+        radius: 23,
+        backgroundColor: const Color(0x44FFFFFF),
+        child: Icon(icon, size: 20, color: Colors.white),
+      );
 }
 
 class _HoverLift extends StatefulWidget {

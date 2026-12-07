@@ -75,9 +75,9 @@ class HomestayApp extends StatelessWidget {
       child: MaterialApp(
         navigatorKey: navigatorKey,
         builder: (context, child) => Column(children: [
-          if (context.watch<AppProvider>().loading)
+          if (context.select<AppProvider, bool>((p) => p.loading))
             const LinearProgressIndicator(),
-          if (context.watch<AppProvider>().lastError != null)
+          if (context.select<AppProvider, String?>((p) => p.lastError) != null)
             Material(
                 color: Colors.red.shade900,
                 child: SafeArea(
@@ -87,14 +87,14 @@ class HomestayApp extends StatelessWidget {
                           child: Padding(
                               padding: const EdgeInsets.all(12),
                               child: Text(
-                                  context.watch<AppProvider>().lastError!,
+                                  context.read<AppProvider>().lastError!,
                                   style:
                                       const TextStyle(color: Colors.white)))),
                       IconButton(
                           onPressed: context.read<AppProvider>().clearError,
                           icon: const Icon(Icons.close, color: Colors.white))
                     ]))),
-          if (!context.watch<AppProvider>().isAdmin)
+          if (!context.select<AppProvider, bool>((p) => p.isAdmin))
             GalaxyHeader(onNavigate: (route) {
               final nav = navigatorKey.currentState!;
               if (route == '/menu') {

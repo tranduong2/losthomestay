@@ -41,6 +41,15 @@ void main() {
     final scroll = tester.widget<SingleChildScrollView>(
         find.byType(SingleChildScrollView).first);
     expect(scroll.controller!.offset, 200);
+    // Rapid wheel events must accumulate instead of losing
+    // distance while the previous smooth scroll is still animating.
+    for (var i = 0; i < 3; i++) {
+      await tester.sendEventToBinding(const PointerScrollEvent(
+          position: Offset(400, 250), scrollDelta: Offset(0, 50)));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await tester.pumpAndSettle();
+    expect(scroll.controller!.offset, 350);
     expect(tester.takeException(), isNull);
   });
 }

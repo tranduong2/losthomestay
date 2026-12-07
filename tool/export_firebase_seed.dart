@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
-import '../lib/data/mock_data.dart';
+import 'package:homestay_app/data/mock_data.dart';
 
 // Export only public catalog data; demo passwords and users never leave the app.
 void main() {
@@ -31,6 +31,8 @@ void main() {
   };
   File('firebase/seed.json')
     ..parent.createSync(recursive: true)
-    ..writeAsStringSync('${const JsonEncoder.withIndent('  ').convert(data)}\n');
-  stdout.writeln('Exported ${MockData.rooms.length} rooms and ${MockData.discounts.length} discounts.');
+    ..writeAsStringSync(
+        '${const JsonEncoder.withIndent('  ').convert(data)}\n');
+  stdout.writeln(
+      'Exported ${MockData.rooms.length} rooms and ${MockData.discounts.length} discounts.');
 }

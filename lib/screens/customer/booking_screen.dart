@@ -108,9 +108,10 @@ class _BookingScreenState extends State<BookingScreen> {
         }
       });
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() =>
             _discountMsg = 'Không kiểm tra được mã. Hãy đăng nhập và thử lại.');
+      }
     }
   }
 

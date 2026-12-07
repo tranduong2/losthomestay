@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
+import '../models/user_model.dart';
 
 class GalaxyHeader extends StatelessWidget {
   const GalaxyHeader({super.key, required this.onNavigate});
@@ -24,18 +25,17 @@ class GalaxyHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<AppProvider>();
-    final user = provider.currentUser;
-    final navigationLinks = visibleLinks(provider.isLoggedIn);
+    final user = context.select<AppProvider, UserModel?>((p) => p.currentUser);
+    final navigationLinks = visibleLinks(user != null);
     return Material(
       child: Container(
         decoration: const BoxDecoration(
             gradient: LinearGradient(colors: [
-              Color(0xFF101D42),
-              Color(0xFF164576),
-              Color(0xFF182D59)
+              Color(0xFF05060A),
+              Color(0xFF090B13),
+              Color(0xFF05060A)
             ]),
-            border: Border(bottom: BorderSide(color: Color(0xFF386698)))),
+            border: Border(bottom: BorderSide(color: Color(0xFF1D2230)))),
         child: SafeArea(
             bottom: false,
             child: Padding(
@@ -51,11 +51,11 @@ class GalaxyHeader extends StatelessWidget {
                               alignment: Alignment.centerLeft,
                               child: InkWell(
                                   onTap: () => onNavigate('/'),
-                                  child: FittedBox(
+                                  child: const FittedBox(
                                       fit: BoxFit.scaleDown,
-                                      child: const Row(children: [
+                                      child: Row(children: [
                                         CircleAvatar(
-                                            backgroundColor: Color(0xFF2875B5),
+                                            backgroundColor: Color(0xFF5148B8),
                                             child: Icon(Icons.park_rounded,
                                                 color: Colors.white)),
                                         SizedBox(width: 12),
@@ -93,7 +93,11 @@ class GalaxyHeader extends StatelessWidget {
                                                 textAlign: TextAlign.center,
                                                 style: const TextStyle(
                                                     color: Color(0xFFF0F7FF),
-                                                    fontSize: 14)))))
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w500,
+                                                    letterSpacing: .2,
+                                                    decoration:
+                                                        TextDecoration.none)))))
                                     .toList())),
                       const SizedBox(width: 12),
                       if (user != null) ...[
@@ -138,8 +142,8 @@ class GalaxyHeader extends StatelessWidget {
                       FilledButton(
                           onPressed: () => onNavigate('/rooms'),
                           style: FilledButton.styleFrom(
-                              backgroundColor: const Color(0xFF7DD3FC),
-                              foregroundColor: const Color(0xFF08233D)),
+                              backgroundColor: const Color(0xFF3D3A9E),
+                              foregroundColor: Colors.white),
                           child: Text(wide ? 'Đặt phòng ngay' : 'Đặt phòng')),
                       if (!wide)
                         IconButton(

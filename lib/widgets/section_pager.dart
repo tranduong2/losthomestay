@@ -11,7 +11,8 @@ class SectionPager extends StatefulWidget {
   State<SectionPager> createState() => SectionPagerState();
 }
 
-class SectionPagerState extends State<SectionPager> {
+class SectionPagerState extends State<SectionPager>
+    with SingleTickerProviderStateMixin {
   final _pages = PageController();
   late final _scrolls =
       List.generate(widget.children.length, (_) => ScrollController());
@@ -19,6 +20,18 @@ class SectionPagerState extends State<SectionPager> {
   bool _moving = false;
   double _overscroll = 0;
   DateTime _lastWheel = DateTime.fromMillisecondsSinceEpoch(0);
+  double _wheelStart = 0;
+  double _wheelTarget = 0;
+  int _wheelIndex = 0;
+  late final AnimationController _wheelAnimation = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 120))
+    ..addListener(() {
+      final scroll = _scrolls[_wheelIndex];
+      if (!scroll.hasClients) return;
+      final progress = Curves.easeOutCubic.transform(_wheelAnimation.value);
+      scroll.jumpTo((_wheelStart + (_wheelTarget - _wheelStart) * progress)
+          .clamp(0.0, scroll.position.maxScrollExtent));
+    });
 
   Future<void> goTo(int index) async {
     if (_moving ||
@@ -29,12 +42,13 @@ class SectionPagerState extends State<SectionPager> {
     }
     _moving = true;
     _overscroll = 0;
+    _wheelAnimation.stop();
     final reduced = MediaQuery.disableAnimationsOf(context);
     if (reduced) {
       _pages.jumpToPage(index);
     } else {
       await _pages.animateToPage(index,
-          duration: const Duration(milliseconds: 650),
+          duration: const Duration(milliseconds: 320),
           curve: Curves.easeInOutCubic);
     }
     if (mounted) _moving = false;
@@ -55,14 +69,30 @@ class SectionPagerState extends State<SectionPager> {
       if (atEdge) {
         if (!continuing) goTo(index + (delta > 0 ? 1 : -1));
       } else {
-        _scrolls[index].jumpTo(
-            (position.pixels + delta).clamp(0.0, position.maxScrollExtent));
+        final target = ((_wheelAnimation.isAnimating && _wheelIndex == index
+                    ? _wheelTarget
+                    : position.pixels) +
+                delta)
+            .clamp(0.0, position.maxScrollExtent);
+        _wheelStart = position.pixels;
+        _wheelTarget = target;
+        _wheelIndex = index;
+        if (MediaQuery.disableAnimationsOf(context)) {
+          _wheelAnimation.stop();
+          _scrolls[index].jumpTo(target);
+        } else {
+          // Keep hit testing active during wheel motion so a new event can
+          // extend the target instead of being blocked by Scrollable's
+          // driven-scroll IgnorePointer.
+          _wheelAnimation.forward(from: 0);
+        }
       }
     });
   }
 
   @override
   void dispose() {
+    _wheelAnimation.dispose();
     _pages.dispose();
     for (final scroll in _scrolls) {
       scroll.dispose();
@@ -80,8 +110,7 @@ class SectionPagerState extends State<SectionPager> {
           itemCount: widget.children.length,
           onPageChanged: (index) => setState(() => _index = index),
           itemBuilder: (context, index) => _RetainedSection(
-              child: AnimatedBuilder(
-            animation: _pages,
+              child: RepaintBoundary(
             child: LayoutBuilder(
                 builder: (context, constraints) =>
                     NotificationListener<ScrollNotification>(
@@ -89,6 +118,9 @@ class SectionPagerState extends State<SectionPager> {
                         if (notification.depth != 0) return false;
                         if (notification is ScrollStartNotification) {
                           _overscroll = 0;
+                          if (notification.dragDetails != null) {
+                            _wheelAnimation.stop();
+                          }
                         }
                         if (notification is OverscrollNotification &&
                             notification.dragDetails != null) {
@@ -114,17 +146,6 @@ class SectionPagerState extends State<SectionPager> {
                         ),
                       ),
                     )),
-            builder: (context, child) {
-              final distance =
-                  _pages.hasClients && _pages.position.hasContentDimensions
-                      ? ((_pages.page ?? 0) - index).abs().clamp(0.0, 1.0)
-                      : 0.0;
-              final reduced = MediaQuery.disableAnimationsOf(context);
-              return Opacity(
-                  opacity: reduced ? 1 : 1 - distance * .45,
-                  child: Transform.scale(
-                      scale: reduced ? 1 : 1 - distance * .05, child: child));
-            },
           )),
         )),
         SafeArea(
@@ -172,4 +193,3 @@ class _RetainedSectionState extends State<_RetainedSection>
     return widget.child;
   }
 }
-

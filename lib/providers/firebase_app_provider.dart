@@ -19,11 +19,8 @@ class FirebaseAppProvider extends AppProvider {
 
   FirebaseAppProvider({FirebaseAuth? auth, FirebaseFirestore? db})
       : auth = auth ?? FirebaseAuth.instance,
-        db = db ?? FirebaseFirestore.instance {
-    rooms.clear();
-    users.clear();
-    discounts.clear();
-    bookings.clear();
+        db = db ?? FirebaseFirestore.instance,
+        super(useMockData: false) {
     loading = true;
     _roomSub = this.db.collection('rooms').snapshots().listen((snapshot) {
       try {
@@ -91,7 +88,9 @@ class FirebaseAppProvider extends AppProvider {
       final token = await user.getIdTokenResult();
       if (_disposed ||
           generation != _generation ||
-          auth.currentUser?.uid != user.uid) return;
+          auth.currentUser?.uid != user.uid) {
+        return;
+      }
       final data = profile.data() ?? {};
       currentUser = UserModel(
           id: user.uid,
@@ -191,8 +190,9 @@ class FirebaseAppProvider extends AppProvider {
 
   @override
   Future<DiscountModel?> validateDiscount(String code) async {
-    if (auth.currentUser == null)
+    if (auth.currentUser == null) {
       throw StateError('Vui lòng đăng nhập để áp dụng mã giảm giá.');
+    }
     final snapshot =
         await db.collection('discounts').doc(code.trim().toUpperCase()).get();
     final data = snapshot.data();
@@ -216,18 +216,24 @@ class FirebaseAppProvider extends AppProvider {
       String? contactName,
       String? contactPhone}) async {
     final user = currentUser;
-    if (user == null)
+    if (user == null) {
       throw StateError('Vui lòng đăng nhập trước khi đặt phòng.');
+    }
     // Normalize dates to midnight in Vietnam, independent of browser timezone.
     final start = DateTime.utc(checkIn.year, checkIn.month, checkIn.day)
         .subtract(const Duration(hours: 7));
     final end = DateTime.utc(checkOut.year, checkOut.month, checkOut.day)
         .subtract(const Duration(hours: 7));
     final nights = end.difference(start).inDays;
-    if (nights < 1 || nights > 30)
+    if (nights < 1 || nights > 30) {
       throw StateError('Mỗi yêu cầu đặt từ 1 đến 30 đêm.');
+    }
     final latest = await db.collection('rooms').doc(room.id).get();
-    final fresh = roomFromData(latest.id, latest.data()!);
+    final roomData = latest.data();
+    if (roomData == null) {
+      throw StateError('Phòng không còn tồn tại. Vui lòng chọn phòng khác.');
+    }
+    final fresh = roomFromData(latest.id, roomData);
     if (fresh.status != RoomStatus.available ||
         guests < 1 ||
         guests > fresh.maxGuests) {
@@ -236,8 +242,9 @@ class FirebaseAppProvider extends AppProvider {
     }
     final validDiscount =
         discount == null ? null : await validateDiscount(discount.code);
-    if (discount != null && validDiscount == null)
+    if (discount != null && validDiscount == null) {
       throw StateError('Mã giảm giá đã hết hạn. Vui lòng chọn lại.');
+    }
     final subtotal = fresh.pricePerNight * nights;
     final percent = validDiscount?.percent ?? 0.0;
     final data = <String, dynamic>{
@@ -271,31 +278,33 @@ class FirebaseAppProvider extends AppProvider {
   }
 
   @override
-  void cancelBooking(String id) {
+  void cancelBooking(String bookingId) {
+    unawaited(_save(() => db
+        .collection('bookings')
+        .doc(bookingId)
+        .update({'status': 'cancelled'})));
+  }
+
+  @override
+  void setRoomStatus(String roomId, RoomStatus status) {
     unawaited(_save(() =>
-        db.collection('bookings').doc(id).update({'status': 'cancelled'})));
+        db.collection('rooms').doc(roomId).update({'status': status.name})));
   }
 
   @override
-  void setRoomStatus(String id, RoomStatus status) {
-    unawaited(_save(
-        () => db.collection('rooms').doc(id).update({'status': status.name})));
-  }
-
-  @override
-  void setCleaningStatus(String id, CleaningStatus status) {
+  void setCleaningStatus(String roomId, CleaningStatus status) {
     unawaited(_save(() => db
         .collection('rooms')
-        .doc(id)
+        .doc(roomId)
         .update({'cleaningStatus': status.name})));
   }
 
   @override
-  void updateBookingStatus(String id, BookingStatus status) {
+  void updateBookingStatus(String bookingId, BookingStatus status) {
     unawaited(_save(() async {
       if (!isAdmin) throw StateError('Cần quyền quản trị.');
       // Serialize confirmations per room; trusted admins check overlapping confirmed stays.
-      final ref = db.collection('bookings').doc(id);
+      final ref = db.collection('bookings').doc(bookingId);
       final initial = await ref.get();
       final roomRef =
           db.collection('rooms').doc(initial.data()!['roomId'] as String);
@@ -303,8 +312,9 @@ class FirebaseAppProvider extends AppProvider {
         final booking = (await tx.get(ref)).data()!;
         final roomData = (await tx.get(roomRef)).data()!;
         if (status == BookingStatus.confirmed) {
-          if (booking['status'] != 'pending')
+          if (booking['status'] != 'pending') {
             throw StateError('Chỉ xác nhận đơn đang chờ.');
+          }
           final others = await db
               .collection('bookings')
               .where('roomId', isEqualTo: booking['roomId'])
@@ -313,7 +323,7 @@ class FirebaseAppProvider extends AppProvider {
           final end = (booking['checkOut'] as Timestamp).toDate();
           for (final other in others.docs) {
             final d = other.data();
-            if (other.id != id &&
+            if (other.id != bookingId &&
                 d['status'] == 'confirmed' &&
                 d['isDemo'] != true &&
                 (d['checkIn'] as Timestamp).toDate().isBefore(end) &&
@@ -334,8 +344,9 @@ class FirebaseAppProvider extends AppProvider {
   @override
   Future<void> sendContact(
       String name, String email, String phone, String message) async {
-    if (currentUser == null)
+    if (currentUser == null) {
       throw StateError('Vui lòng đăng nhập trước khi gửi liên hệ.');
+    }
     await db.collection('contact_requests').add({
       'userId': currentUser!.id,
       'name': name.trim(),
@@ -347,15 +358,6 @@ class FirebaseAppProvider extends AppProvider {
     });
   }
 
-  @override
-  List<BookingModel> bookingsOnDate(DateTime date) => bookings.where((b) {
-        final day = DateTime(date.year, date.month, date.day);
-        final start = DateTime(b.checkIn.year, b.checkIn.month, b.checkIn.day);
-        final end = DateTime(b.checkOut.year, b.checkOut.month, b.checkOut.day);
-        return b.status != BookingStatus.cancelled &&
-            !day.isBefore(start) &&
-            day.isBefore(end);
-      }).toList();
   @override
   void dispose() {
     _disposed = true;

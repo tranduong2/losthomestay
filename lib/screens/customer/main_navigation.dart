@@ -13,6 +13,7 @@ class MainNavigation extends StatefulWidget {
 
 class _MainNavigationState extends State<MainNavigation> {
   int _index = 0;
+  final _visited = <int>{0};
 
   final _screens = const [
     HomeScreen(),
@@ -25,12 +26,26 @@ class _MainNavigationState extends State<MainNavigation> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
         builder: (context, constraints) => Scaffold(
-              body: IndexedStack(index: _index, children: _screens),
+              body: IndexedStack(
+                index: _index,
+                children: List.generate(
+                    _screens.length,
+                    (index) => _visited.contains(index)
+                        ? TickerMode(
+                            enabled: index == _index, child: _screens[index])
+                        : const SizedBox.shrink()),
+              ),
               bottomNavigationBar: constraints.maxWidth >= 900
                   ? null
                   : NavigationBar(
                       selectedIndex: _index,
-                      onDestinationSelected: (i) => setState(() => _index = i),
+                      onDestinationSelected: (i) {
+                        if (_index == i) return;
+                        setState(() {
+                          _visited.add(i);
+                          _index = i;
+                        });
+                      },
                       destinations: const [
                         NavigationDestination(
                             icon: Icon(Icons.home_outlined),
@@ -53,4 +68,3 @@ class _MainNavigationState extends State<MainNavigation> {
             ));
   }
 }
-

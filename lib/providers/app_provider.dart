@@ -7,6 +7,12 @@ import '../models/booking_model.dart';
 import '../models/discount_model.dart';
 
 class AppProvider extends ChangeNotifier {
+  AppProvider({bool useMockData = true})
+      : rooms = useMockData ? MockData.rooms : [],
+        users = useMockData ? MockData.users : [],
+        discounts = useMockData ? MockData.discounts : [],
+        bookings = useMockData ? MockData.createBookings() : [];
+
   bool get isLive => false;
   bool loading = false;
   String? lastError;
@@ -22,10 +28,10 @@ class AppProvider extends ChangeNotifier {
 
   UserModel? currentUser;
 
-  final List<RoomModel> rooms = List.from(MockData.rooms);
-  final List<UserModel> users = List.from(MockData.users);
-  final List<DiscountModel> discounts = List.from(MockData.discounts);
-  final List<BookingModel> bookings = MockData.createBookings();
+  final List<RoomModel> rooms;
+  final List<UserModel> users;
+  final List<DiscountModel> discounts;
+  final List<BookingModel> bookings;
 
   bool get isLoggedIn => currentUser != null;
   bool get isAdmin => currentUser?.role == UserRole.admin;
@@ -123,18 +129,17 @@ class AppProvider extends ChangeNotifier {
     return booking;
   }
 
-  List<BookingModel> get myBookings => bookings
-      .where((b) => b.userId == currentUser?.id)
-      .toList()
-      .reversed
-      .toList();
+  List<BookingModel> get myBookings =>
+      bookings.where((b) => b.userId == currentUser?.id).toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
   void cancelBooking(String bookingId) {
     final b = bookings.firstWhere((e) => e.id == bookingId);
     b.status = BookingStatus.cancelled;
     final room = rooms.firstWhere((e) => e.id == b.roomId);
-    if (room.status != RoomStatus.maintenance)
+    if (room.status != RoomStatus.maintenance) {
       room.status = RoomStatus.available;
+    }
     notifyListeners();
   }
 
@@ -176,14 +181,13 @@ class AppProvider extends ChangeNotifier {
       rooms.where((r) => r.status == RoomStatus.available).length;
 
   List<BookingModel> bookingsOnDate(DateTime date) {
+    final day = DateTime(date.year, date.month, date.day);
     return bookings.where((b) {
-      final d = DateTime(date.year, date.month, date.day);
       final ci = DateTime(b.checkIn.year, b.checkIn.month, b.checkIn.day);
       final co = DateTime(b.checkOut.year, b.checkOut.month, b.checkOut.day);
       return b.status != BookingStatus.cancelled &&
-          (d.isAtSameMomentAs(ci) ||
-              d.isAtSameMomentAs(co) ||
-              (d.isAfter(ci) && d.isBefore(co)));
+          !day.isBefore(ci) &&
+          day.isBefore(co);
     }).toList();
   }
 }

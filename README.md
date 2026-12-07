@@ -1,6 +1,6 @@
 # Cozy Homestay - Ứng dụng đặt phòng Homestay (Flutter)
 
-Ứng dụng demo đặt phòng homestay viết bằng Flutter, quản lý state bằng `provider`, dữ liệu mẫu (mock, lưu trong bộ nhớ — không có backend thật).
+Ứng dụng đặt phòng homestay viết bằng Flutter, quản lý state bằng `provider`. Entry point `lib/main.dart` kết nối Firebase Auth và Firestore; `lib/page_preview.dart` dùng dữ liệu mẫu trong bộ nhớ để xem trước giao diện.
 
 ## Chức năng
 
@@ -45,6 +45,11 @@ Trong VS Code, mở **Run and Debug**, chọn **Homestay Web (Chrome)** rồi nh
 F5. Không chạy riêng một file trong `lib/screens/`, vì các file màn hình không
 có hàm `main()`; entry point của ứng dụng luôn là `lib/main.dart`.
 
+Để chạy riêng một màn hình, trong **Run and Debug** chọn cấu hình bắt đầu bằng
+`Preview:` hoặc `Preview Admin:` rồi nhấn F5. Các preview dùng dữ liệu mẫu để
+thiết kế và kiểm tra giao diện; cấu hình `Homestay Web (Chrome)` mới kết nối
+Firebase thật.
+
 ## Cấu trúc thư mục
 
 ```
@@ -61,8 +66,7 @@ lib/
 ```
 
 ## Lưu ý
-- Đây là bản demo dùng dữ liệu mẫu lưu trong bộ nhớ (mất khi tắt app). Để dùng thật,
-  cần nối với backend (Firebase, REST API,...) để lưu người dùng, phòng, đặt phòng.
+- Các tài khoản mẫu bên trên chỉ dùng trong chế độ demo/preview. Chế độ Firebase dùng tài khoản Firebase Auth và dữ liệu Firestore.
 - Ảnh phòng dùng ảnh ngẫu nhiên từ picsum.photos (cần internet để hiển thị).
 - Phần thanh toán chỉ mô phỏng giao diện, chưa tích hợp cổng thanh toán thật (VNPay, Momo, Stripe...).
 
@@ -70,5 +74,24 @@ lib/
 - 12 phòng, 7 khách hàng và 1 admin; 30 đơn đặt phòng với đủ 4 trạng thái.
 - Ngày đặt phòng tự tính theo ngày mở app, có lịch sử và đơn sắp tới.
 - Tài khoản bổ sung: khach2@example.com đến khach7@example.com / 123456.
-- Dữ liệu tự nạp khi khởi động và chỉ lưu trong bộ nhớ; khởi động lại sẽ khôi phục bộ mẫu.
+- Dữ liệu demo chỉ tự nạp trong preview; khởi động lại preview sẽ khôi phục bộ mẫu. Chế độ Firebase không khởi tạo dữ liệu demo.
+
+## Chạy để trải nghiệm và kiểm tra độ mượt
+
+Trong VS Code, chọn **Homestay Web (Release - mượt hơn)** rồi nhấn F5, hoặc chạy:
+
+```powershell
+flutter run -d chrome --release
+```
+
+Bản release dùng để trải nghiệm; khi sửa code và cần hot reload, dùng cấu hình debug **Homestay Web (Chrome)**. Để đo hiệu năng trên điện thoại thật, chạy `flutter run --profile` với thiết bị đã kết nối. Không dùng thời gian chạy widget test làm số đo FPS.
+
+## Kiểm tra và dọn file sinh tự động
+
+```powershell
+flutter analyze
+flutter test
+```
+
+Thư mục `build/` chứa kết quả biên dịch, được Flutter tạo lại khi chạy hoặc build. Không sửa code trong thư mục này. Các thư mục `android/`, `ios/`, `web/`, `windows/`, `macos/`, `linux/` là mã nguồn nền tảng; `firebase/` chứa rules, indexes và công cụ quản lý dữ liệu đang dùng.
 

@@ -2,6 +2,14 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "name": "Homestay Web (Release - mượt hơn)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "chrome",
+      "flutterMode": "release"
+    },
+    {
       "name": "Homestay Web (Chrome)",
       "request": "launch",
       "type": "dart",
@@ -13,6 +21,102 @@
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart"
+    },
+    {
+      "name": "Preview: Home",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/page_preview.dart",
+      "deviceId": "chrome",
+      "toolArgs": ["--dart-define=PAGE=home"]
+    },
+    {
+      "name": "Preview: Đăng nhập",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/page_preview.dart",
+      "deviceId": "chrome",
+      "toolArgs": ["--dart-define=PAGE=login"]
+    },
+    {
+      "name": "Preview: Đăng ký",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/page_preview.dart",
+      "deviceId": "chrome",
+      "toolArgs": ["--dart-define=PAGE=register"]
+    },
+    {
+      "name": "Preview: Phòng",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/page_preview.dart",
+      "deviceId": "chrome",
+      "toolArgs": ["--dart-define=PAGE=rooms"]
+    },
+    {
+      "name": "Preview: Đặt phòng của tôi",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/page_preview.dart",
+      "deviceId": "chrome",
+      "toolArgs": ["--dart-define=PAGE=my-bookings"]
+    },
+    {
+      "name": "Preview: Giới thiệu",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/page_preview.dart",
+      "deviceId": "chrome",
+      "toolArgs": ["--dart-define=PAGE=about"]
+    },
+    {
+      "name": "Preview: Hồ sơ",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/page_preview.dart",
+      "deviceId": "chrome",
+      "toolArgs": ["--dart-define=PAGE=profile"]
+    },
+    {
+      "name": "Preview Admin: Tổng quan",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/page_preview.dart",
+      "deviceId": "chrome",
+      "toolArgs": ["--dart-define=PAGE=admin-dashboard"]
+    },
+    {
+      "name": "Preview Admin: Phòng",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/page_preview.dart",
+      "deviceId": "chrome",
+      "toolArgs": ["--dart-define=PAGE=admin-rooms"]
+    },
+    {
+      "name": "Preview Admin: Đơn đặt phòng",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/page_preview.dart",
+      "deviceId": "chrome",
+      "toolArgs": ["--dart-define=PAGE=admin-bookings"]
+    },
+    {
+      "name": "Preview Admin: Dọn phòng",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/page_preview.dart",
+      "deviceId": "chrome",
+      "toolArgs": ["--dart-define=PAGE=admin-cleaning"]
+    },
+    {
+      "name": "Preview Admin: Lịch lưu trú",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/page_preview.dart",
+      "deviceId": "chrome",
+      "toolArgs": ["--dart-define=PAGE=admin-schedule"]
     }
   ]
 }
